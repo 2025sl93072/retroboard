@@ -327,29 +327,3 @@
 **Files:** `.github/workflows/ci.yml`
 
 ---
-
-## Summary Table
-
-| # | Feature | Who built it |
-|---|---|---|
-| 1 | Board creation | You (2025sl93072) |
-| 2 | Three-column board | You |
-| 3 | Adding notes | You |
-| 4 | Anonymous voting (toggle) | You + friend (2025sl93094) |
-| 5 | Deleting notes | You |
-| 6 | Empty state messages | You |
-| 7 | Real-time sync (WebSocket) | Friend (2025sl93094) |
-| 8 | Live presence badge | Friend |
-| 9 | Copy link button | You |
-| 10 | Facilitator mode | Friend |
-| 11 | Phase control | Friend |
-| 12 | Reveal / hide notes | Friend |
-| 13 | Lock / unlock columns | Friend |
-| 14 | Countdown timer | Friend |
-| 15 | Copy facilitator link | Friend |
-| 16 | Markdown export | You + friend (improved by PR #10) |
-| 17 | UI animations & polish | You |
-| 18 | Responsive design | You |
-| 19 | Persistent vote state | Friend |
-| 20 | Test suite (28 tests) | You + friend (PR #9) |
-| 21 | CI pipeline | Friend (PR #9) |
