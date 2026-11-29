@@ -3,4 +3,5 @@ flask-socketio>=5.3
 simple-websocket>=0.9
 pytest>=8.0
 gunicorn>=21.0
-eventlet>=0.35
+gevent>=23.9
+gevent-websocket>=0.10
