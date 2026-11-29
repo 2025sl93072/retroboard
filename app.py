@@ -130,6 +130,7 @@ def add_note(board_id):
         "text": text,
         "votes": 0,
         "created_at": datetime.utcnow().isoformat() + "Z",
+        "user_token": (body.get("user_token") or "").strip(),
     }
     data["columns"][column].append(note)
     _save_board(board_id, data)
@@ -177,10 +178,16 @@ def vote_note(board_id, note_id):
 @app.route("/api/boards/<board_id>/notes/<note_id>", methods=["DELETE"])
 def delete_note(board_id, note_id):
     data = _load_board(board_id)
+    fac_token = request.args.get("facilitator_token", "")
+    user_token = request.args.get("user_token", "")
+    is_facilitator = bool(fac_token and fac_token == data.get("facilitator_token", ""))
+
     for column in COLUMNS:
         notes = data["columns"][column]
         for i, note in enumerate(notes):
             if note["id"] == note_id:
+                if not is_facilitator and note.get("user_token", "") != user_token:
+                    return jsonify({"error": "Not authorized to delete this note"}), 403
                 notes.pop(i)
                 _save_board(board_id, data)
                 socketio.emit("board_updated", {}, to=board_id)

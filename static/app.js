@@ -201,6 +201,7 @@ function buildNoteCard(note, column) {
 
   card.className = "note-card";
   const voted = _votedNotes.has(note.id);
+  const canDelete = IS_FACILITATOR || note.user_token === USER_TOKEN;
 
   card.innerHTML = `
     <p class="note-text">${escapeHtml(note.text)}</p>
@@ -210,12 +211,14 @@ function buildNoteCard(note, column) {
         title="${voted ? "Remove your vote" : "Upvote"}">
         ▲ <span class="vote-count">${note.votes}</span>
       </button>
-      <button class="btn-delete" data-id="${note.id}" data-column="${column}" title="Delete note">✕</button>
+      ${canDelete ? `<button class="btn-delete" data-id="${note.id}" data-column="${column}" title="Delete note">✕</button>` : ''}
     </div>
   `;
 
   card.querySelector(".btn-vote").addEventListener("click", e => voteNote(e.currentTarget));
-  card.querySelector(".btn-delete").addEventListener("click", e => deleteNote(e.currentTarget));
+  if (canDelete) {
+    card.querySelector(".btn-delete").addEventListener("click", e => deleteNote(e.currentTarget));
+  }
   return card;
 }
 
@@ -239,7 +242,7 @@ async function addNote(column) {
     const res = await fetch(`/api/boards/${BOARD_ID}/notes`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ column, text }),
+      body: JSON.stringify({ column, text, user_token: USER_TOKEN }),
     });
     if (!res.ok) {
       _suppressNextBoardUpdate = false;
@@ -302,8 +305,11 @@ async function voteNote(btn) {
 
 async function deleteNote(btn) {
   const noteId = btn.dataset.id;
+  const tokenParam = IS_FACILITATOR
+    ? `facilitator_token=${FACILITATOR_TOKEN}`
+    : `user_token=${USER_TOKEN}`;
   _suppressNextBoardUpdate = true;
-  const res = await fetch(`/api/boards/${BOARD_ID}/notes/${noteId}`, { method: "DELETE" });
+  const res = await fetch(`/api/boards/${BOARD_ID}/notes/${noteId}?${tokenParam}`, { method: "DELETE" });
   if (!res.ok) {
     _suppressNextBoardUpdate = false;
     return;
