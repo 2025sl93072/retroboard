@@ -206,7 +206,7 @@ function buildNoteCard(note, column) {
     card.innerHTML = `
       <p class="note-text note-hidden-placeholder">🔒 Hidden note</p>
       <div class="note-actions">
-        <button class="btn-vote" disabled title="Reveal notes to vote"><span class="vote-emoji">🤍</span> <span class="vote-count">${note.votes}</span></button>
+        <button class="btn-vote" disabled title="Reveal notes to vote"><span class="vote-emoji">👍</span> <span class="vote-count">${note.votes}</span></button>
       </div>
     `;
     return card;
@@ -219,16 +219,16 @@ function buildNoteCard(note, column) {
   const canDelete = IS_FACILITATOR || note.user_token === USER_TOKEN;
 
   card.innerHTML = `
-    <p class="note-text">${escapeHtml(note.text)}</p>
+    <p class="note-text">${escapeHtml(note.text).replace(/\n/g, '<br>')}</p>
     <div class="note-meta">
-      <span class="note-meta-icon">🤍</span>
+      <span class="note-meta-icon">👤</span>
       <span>Anonymous</span>
     </div>
     <div class="note-actions">
       <button class="btn-vote ${voted ? "voted" : ""}"
         data-id="${note.id}" data-column="${column}"
         title="${voted ? "Remove your like" : "Like this note"}">
-        <span class="vote-emoji">${voted ? "❤️" : "🤍"}</span>
+        <span class="vote-emoji">${voted ? "👍" : "👍"}</span>
         <span class="vote-count">${note.votes}</span>
       </button>
       ${canDelete ? `<button class="btn-delete" data-id="${note.id}" data-column="${column}" title="Delete note">✕</button>` : ''}
@@ -310,13 +310,13 @@ async function voteNote(btn) {
     btn.classList.add("voted");
     btn.title = "Remove your like";
     const emoji = btn.querySelector(".vote-emoji");
-    if (emoji) emoji.textContent = "❤️";
+    if (emoji) emoji.textContent = "👍";
   } else {
     _votedNotes.delete(noteId);
     btn.classList.remove("voted");
     btn.title = "Like this note";
     const emoji = btn.querySelector(".vote-emoji");
-    if (emoji) emoji.textContent = "🤍";
+    if (emoji) emoji.textContent = "👍";
   }
   btn.classList.remove("pop");
   void btn.offsetWidth;
@@ -326,7 +326,7 @@ async function voteNote(btn) {
   countEl.classList.remove("bump");
   void countEl.offsetWidth;
   countEl.classList.add("bump");
-  showToast(data.action === "added" ? "❤️ Liked!" : "Like removed");
+  showToast(data.action === "added" ? "👍 Liked!" : "Like removed");
 }
 
 // ── Delete ────────────────────────────────────────────────────────────────────
