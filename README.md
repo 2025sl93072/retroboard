@@ -8,24 +8,47 @@
 
 ---
 
+## Live Demo
+
+**[retroboard-2psi.onrender.com](https://retroboard-2psi.onrender.com/)**
+
+Create a board, share the link with your team — no signup required.
+
+---
+
 ## The Problem
 
 Teams use Miro, Mural, and Confluence for retrospectives — all proprietary, expensive, and overkill. Setting them up requires accounts, invites, and subscriptions. There is no self-hosted, open-source retrospective tool that works instantly with just a shared link.
 
-**RetroBoard** fixes this. Run it locally or on a server, create a board in one click, share the URL with your team. No login. No database. No configuration.
+**RetroBoard** fixes this. Create a board in one click, share the URL with your team. No login. No database. No configuration.
 
 ---
 
 ## Features
 
+**Core**
 - Create a retro board instantly — get a shareable URL
 - Three columns: **What Went Well**, **What Didn't Go Well**, **Action Items**
-- Add sticky notes to any column
-- Upvote notes anonymously
-- Delete notes
-- Export the full board to Markdown
+- Add, upvote, and delete sticky notes
+- Export the full board to Markdown (sorted by votes)
 - JSON file storage — no database needed
-- Self-hosted — run anywhere with Python
+
+**Real-time Collaboration**
+- Live board sync via WebSockets — notes and votes appear instantly for all participants
+- Anonymous identity avatars — each browser session gets a unique animal emoji + colour (🦊🐬🐸🦁…)
+- Live typing indicators — see which avatar is typing in which column, like Google Docs cursors
+
+**Facilitator Mode**
+- The board creator gets a private facilitator link (`?facilitator=<token>`)
+- **Hide / Reveal notes** — notes stay hidden from participants until the facilitator reveals them, preventing anchoring bias
+- **Lock columns** — prevent new notes from being added during voting
+- **Phase selector** — move the session through Collecting → Voting → Discussing
+- **Countdown timer** — set a 2, 5, or 10-minute voting timer visible to all participants
+
+**Security & Ownership**
+- Note ownership — only the creator of a note can delete it; the backend enforces this with a 403 for anyone else
+- Facilitators can delete any note
+- Facilitator token is never exposed in board API responses
 
 ---
 
@@ -46,11 +69,21 @@ Open `http://localhost:5000` in your browser.
 
 ## Usage
 
-1. Open the app → type a board name → click **Create Board**
-2. Share the URL with your team (click **⎘ Copy Link**)
-3. Everyone adds notes to the three columns
-4. Upvote the notes that matter most
-5. Click **↓ Export** to download a Markdown summary
+**As a participant**
+1. Open the board link shared by your facilitator
+2. Add notes to any column
+3. Upvote notes that matter to you
+4. You can only delete notes you created
+
+**As the facilitator**
+1. Create a board → you are redirected to your private facilitator link automatically
+2. Share the plain board link with your team (⎘ Copy Link)
+3. Use the facilitator bar to control the session:
+   - **Collecting phase** — team adds notes; notes are hidden from each other
+   - Click **Reveal Notes** when everyone is done writing
+   - Switch to **Voting phase**, set a timer, click **Lock Columns**
+   - Switch to **Discussing phase** — notes sort by votes automatically
+4. Click **↓ Export** to download a Markdown summary
 
 ---
 
@@ -61,30 +94,40 @@ pip install pytest
 pytest tests/ -v
 ```
 
+29 tests covering board creation, notes, voting, delete ownership, facilitator endpoints (reveal, lock, phase, timer), and export.
+
+---
+
+## CI / CD
+
+Every pull request and push to `main` triggers a GitHub Actions workflow that runs the full test suite across **Python 3.10, 3.11, and 3.12** in parallel. Merging to `main` requires:
+
+- All CI checks passing
+- At least **1 approving review** from a code owner
+- Changes must go through a pull request — direct pushes to `main` are blocked
+
 ---
 
 ## Project Structure
 
 ```
 retroboard/
-├── app.py              # Flask backend
+├── app.py              # Flask backend + Socket.IO events
 ├── static/
 │   ├── style.css       # All styling
-│   └── app.js          # Frontend logic
+│   └── app.js          # Frontend logic + WebSocket client
 ├── templates/
 │   ├── index.html      # Landing page
 │   └── board.html      # Retro board
 ├── tests/
-│   └── test_app.py     # Backend tests
+│   └── test_app.py     # Backend tests (29 tests)
+├── .github/
+│   ├── CODEOWNERS      # Auto-assigns reviewers on every PR
+│   └── workflows/
+│       └── ci.yml      # CI pipeline (pytest, Python 3.10–3.12)
 ├── boards/             # JSON board storage (auto-created, gitignored)
 └── requirements.txt
 ```
-
----
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
